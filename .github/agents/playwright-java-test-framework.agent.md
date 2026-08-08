@@ -31,7 +31,7 @@ This custom agent is specialized for designing and implementing a Java-based Pla
 - A sample configuration layer for environment settings, authentication tokens, DB connection strings, and app URLs.
 - Page objects for UI screens and reusable service classes for API and DB operations.
 - Utility classes for logging, waiting, validation, screenshot capture, Excel reporting, and test data handling.
-- Report that explicitly capture failures, screenshot file references, and structured descriptions per test case.
+- Reports that explicitly capture failures, screenshot file references, and structured descriptions per test case.
 - Minimal friction for adding new tests by placing test data and test definitions in reusable patterns.
 
 ## Recommended prompt examples
