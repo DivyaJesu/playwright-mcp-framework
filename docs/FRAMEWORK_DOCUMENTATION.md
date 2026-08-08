@@ -1,0 +1,94 @@
+# Playwright MCP Framework — Documentation
+
+## Overview
+A Java-based test automation framework using Playwright for UI, HTTP Client for API, and a Snowflake JDBC fallback for DB validation. Features:
+- Playwright UI tests (headless or headed Chrome)
+- API connectivity and validation
+- Snowflake DB connectivity (config-driven, with safe fallback)
+- Excel reporting with `Summary`, `Passed`, and `Failures` sheets and embedded screenshots
+- Page Object Model (POM) and Singleton patterns
+- Utilities for reusable validation and helpers
+
+## Prerequisites
+- Java 17
+- Maven 3.9.x
+- Internet access to download dependencies and Playwright browsers (or preinstall browsers)
+
+## Repository layout (key files)
+- [src/main/java/com/framework/core/ConfigManager.java](src/main/java/com/framework/core/ConfigManager.java) — central config
+- [src/main/java/com/framework/core/PlaywrightManager.java](src/main/java/com/framework/core/PlaywrightManager.java) — Playwright lifecycle (headed/headless)
+- [src/main/java/com/framework/core/ApiClient.java](src/main/java/com/framework/core/ApiClient.java) — API helpers
+- [src/main/java/com/framework/core/DbClient.java](src/main/java/com/framework/core/DbClient.java) — Snowflake JDBC + fallback
+- [src/main/java/com/framework/core/ExcelReporter.java](src/main/java/com/framework/core/ExcelReporter.java) — Excel report writer (timestamped filename)
+- [src/main/java/com/framework/core/TestStatusManager.java](src/main/java/com/framework/core/TestStatusManager.java) — records results
+- [src/main/java/com/framework/pages/] — Page Object Model classes
+- [src/test/java/com/framework/tests/] — example tests
+- [src/main/resources/config.properties](src/main/resources/config.properties) — runtime configuration
+
+## Configuration
+Edit `src/main/resources/config.properties` to set values:
+- `app.url`, `ui.username`, `ui.password` — UI test target and credentials
+- `api.base.url`, `api.users.endpoint`, `api.auth.token` — API endpoints and token (leave blank if none)
+- `snowflake.*` — Snowflake connection details (use real credentials or keep placeholders to use fallback)
+- `screenshot.path` — directory for screenshots (default: `target/test-reports/screenshots`)
+- `report.path` — configured report file path (the framework will append a timestamp)
+- `browser.headed=true|false` — run headed (visible) or headless
+- `browser.channel=chrome|msedge|""` — Playwright browser channel to use
+
+## Running tests
+From project root run:
+
+```bash
+mvn -U test
+```
+
+To see the browser UI, set `browser.headed=true` and `browser.channel=chrome` in `config.properties`.
+
+## Reports
+Reports are written to the configured `report.path` directory with a timestamp suffix: e.g.
+`FrameworkTestReport_2026-08-08_23-00-33.xlsx`.
+- `Summary` sheet: all test results
+- `Passed` sheet: passed tests only
+- `Failures` sheet: failed tests with error messages
+- Screenshots: embedded in the `Screenshot` column where available and saved in `screenshot.path`
+
+## How tests record results
+- Each test should call `TestStatusManager.recordTestResult(testCaseId, testCaseName, description, status, page, errorMessage)`
+- `status` should be `PASSED`, `FAILED`, or `ERROR`
+- `testCaseId` follows `TC-###` convention for traceability
+
+## Adding new UI tests
+1. Add a Page Object under `src/main/java/com/framework/pages/`
+2. Create a JUnit test under `src/test/java/com/framework/tests/`
+3. Use `PlaywrightManager.getInstance().createPage()` to get a `Page`
+4. Call `TestStatusManager` to record results and capture screenshots automatically
+
+## Adding API tests
+- Use `ApiClient` for HTTP calls and `ValidationUtils` for response checks.
+- Add tests under `src/test/java/com/framework/tests/` and use `TC-` IDs.
+
+## DB validations
+- Provide valid `snowflake.*` credentials in `config.properties` to run real queries.
+- If placeholders are present, `DbClient` returns a safe sample result to allow offline verification.
+
+## Design & Coding Standards
+- POM + Singleton patterns for managers (e.g., `ConfigManager`, `PlaywrightManager`)
+- Utilities in `com.framework.core` for reusable logic
+- Tests labeled with `TC-` IDs and descriptive names
+- Keep test logic small; move shared flows to page objects or utils
+
+## Extending the reporter
+- `ExcelReporter` creates `Summary`, `Passed`, and `Failures` and embeds screenshots.
+- Report filename includes a timestamp to avoid overwriting previous runs.
+- To change image size or add a separate image sheet, update `ExcelReporter.writeSheet()`.
+
+## Troubleshooting
+- Playwright browser download/network issues: run `mvn playwright:install` or preinstall browsers manually
+- Snowflake JDBC: ensure the driver dependency and network access to Snowflake
+- If screenshots aren't embedding, confirm files exist under `screenshot.path`
+
+## Contact / Next steps
+- To add inline failure descriptions, multiple screenshots per test, or HTML reporting, I can extend `ExcelReporter` or add an additional report generator.
+
+---
+Generated by the framework assistant. Update this file as the framework evolves.
